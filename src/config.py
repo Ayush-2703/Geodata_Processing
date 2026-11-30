@@ -34,12 +34,12 @@ WATER_MAP_TIF  = os.path.join(DATA_DIR, "Water_Map.tif")
 # CSV DATASETS
 # ─────────────────────────────────────────────
 # water_train.csv  – Band 2-5 reflectance + binary Water label (1 / 0)
-WATER_TRAIN_CSV = os.path.join(DATA_DIR, "water_train.csv")
+WATER_TRAIN_CSV = os.path.join(DATA_DIR, "sample", "water_train.csv")
 
 # vizag_sample_data.csv – Blue/Green/Red/NIR/SWIR-1/SWIR-2 + Landcover label
 #   Classes: 10=Cropland, 20=Forest, 30=Grassland, 40=Shrubland,
 #            50=Urban, 60=Bare land, 80=Water, 90=Wetland
-VIZAG_CSV = os.path.join(DATA_DIR, "vizag_sample_data.csv")
+VIZAG_CSV = os.path.join(DATA_DIR, "sample", "vizag_sample_data.csv")
 
 # Landcover class map (for labels in plots and reports)
 LANDCOVER_CLASSES = {
