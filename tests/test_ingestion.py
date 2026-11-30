@@ -62,6 +62,11 @@ def sample_tif(tmp_path_factory):
 # ── tests ─────────────────────────────────────────────────────────────────────
 class TestDataIngestion:
 
+    def test_included_csv_defaults_exist(self):
+        import config
+        assert os.path.isfile(config.WATER_TRAIN_CSV)
+        assert os.path.isfile(config.VIZAG_CSV)
+
     def test_water_csv_loads(self, sample_water_csv):
         df = pd.read_csv(sample_water_csv, index_col=0)
         assert len(df) == 100
@@ -98,3 +103,27 @@ class TestDataIngestion:
         df  = pd.read_csv(sample_vizag_csv)
         expected = {10, 20, 30, 40, 50, 60, 80, 90}
         assert set(df["Landcover"].unique()) == expected
+
+    def test_ingestion_keeps_first_feature_without_csv_index(self, tmp_path, sample_tif,
+                                                              sample_vizag_csv, monkeypatch):
+        import config
+        from module_runner import load
+
+        water_csv = tmp_path / "water_without_index.csv"
+        pd.DataFrame({
+            "Band2": [10, 20], "Band3": [11, 21], "Band4": [12, 22],
+            "Band5": [13, 23], "Water": [0, 1],
+        }).to_csv(water_csv, index=False)
+        monkeypatch.setattr(config, "WATER_MAP_TIF", sample_tif)
+        band_paths = {name: sample_tif for name in config.HARIDWAR_BANDS}
+        result = load("01_data_ingestion").run_ingestion(
+            user_tif_paths=band_paths,
+            user_csv_paths={"water": str(water_csv), "vizag": sample_vizag_csv},
+        )
+        assert "Band2" in result.df_water.columns
+        assert len(result.df_water) == 2
+
+    def test_missing_raster_raises_file_not_found(self, tmp_path):
+        from module_runner import load
+        with pytest.raises(FileNotFoundError, match="Raster file not found"):
+            load("01_data_ingestion")._load_single_band_tif(str(tmp_path / "missing.tif"), "missing")

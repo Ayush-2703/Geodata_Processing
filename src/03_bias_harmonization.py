@@ -100,21 +100,24 @@ def _oversample_minority(X: np.ndarray,
 
     X_bal = np.vstack(X_parts)
     y_bal = np.concatenate(y_parts)
-    perm  = np.random.permutation(len(y_bal))
+    perm  = rng.permutation(len(y_bal))
     return X_bal[perm], y_bal[perm]
 
 
 def _split_scale(X: np.ndarray,
                  y: np.ndarray,
                  test_size: float = config.TEST_SIZE,
-                 rs: int = config.RANDOM_STATE
+                 rs: int = config.RANDOM_STATE,
+                 balance_train: bool = False
                  ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray,
                              StandardScaler]:
-    """Stratified train/test split + StandardScaler."""
+    """Split first, optionally balance only training data, then scale."""
     from sklearn.model_selection import train_test_split
     X_tr, X_te, y_tr, y_te = train_test_split(
         X, y, test_size=test_size, random_state=rs, stratify=y
     )
+    if balance_train:
+        X_tr, y_tr = _oversample_minority(X_tr, y_tr, rs)
     scaler = StandardScaler()
     X_tr   = scaler.fit_transform(X_tr)
     X_te   = scaler.transform(X_te)
@@ -166,14 +169,11 @@ def run_harmonisation(ingest: IngestResult,
     X_w = df_w[feat_cols_w].values.astype(np.float32)
     y_w = df_w["Water"].values.astype(int)
 
-    if result.bias_report["water"]["imbalanced"]:
-        log.info("  Over-sampling minority class …")
-        X_w, y_w = _oversample_minority(X_w, y_w, config.RANDOM_STATE)
-        log.info("  After balancing: %d samples", len(y_w))
-
     (result.X_water_train, result.X_water_test,
      result.y_water_train, result.y_water_test,
-     result.scaler_water) = _split_scale(X_w, y_w)
+     result.scaler_water) = _split_scale(
+        X_w, y_w, balance_train=result.bias_report["water"]["imbalanced"]
+    )
 
     log.info("  Train=%d  Test=%d",
              len(result.y_water_train), len(result.y_water_test))
@@ -185,12 +185,11 @@ def run_harmonisation(ingest: IngestResult,
     y_v = ingest.df_vizag["Landcover"].values.astype(int)
 
     # Vizag already balanced (1000 per class), but check anyway
-    if result.bias_report["vizag"]["imbalanced"]:
-        X_v, y_v = _oversample_minority(X_v, y_v, config.RANDOM_STATE)
-
     (result.X_lc_train, result.X_lc_test,
      result.y_lc_train, result.y_lc_test,
-     result.scaler_lc) = _split_scale(X_v, y_v)
+     result.scaler_lc) = _split_scale(
+        X_v, y_v, balance_train=result.bias_report["vizag"]["imbalanced"]
+    )
 
     log.info("  Train=%d  Test=%d",
              len(result.y_lc_train), len(result.y_lc_test))
@@ -226,11 +225,12 @@ def run_harmonisation(ingest: IngestResult,
     mean_bias_cv = np.mean([
         result.bias_report[k]["cv"] for k in result.bias_report
     ])
+    reduced = any(result.bias_report[k]["imbalanced"] for k in ("water", "vizag"))
     result.bias_report["summary"] = {
-        "mean_cv"     : round(float(mean_bias_cv), 3),
-        "bias_reduced": True,
+        "mean_cv": round(float(mean_bias_cv), 3),
+        "bias_reduced": reduced,
     }
-    log.info("  Mean representation CV after balancing: %.3f", mean_bias_cv)
+    log.info("  Mean input representation CV: %.3f", mean_bias_cv)
 
     log.info("MODULE 3 complete.")
     return result

@@ -18,7 +18,6 @@ Corresponds to the **Data Ingestion Module** in the architecture block diagram
 from __future__ import annotations
 
 import os
-import sys
 import logging
 from dataclasses import dataclass, field
 from typing import Dict, Optional
@@ -70,8 +69,7 @@ class IngestResult:
 def _load_single_band_tif(path: str, name: str) -> tuple[np.ndarray, dict]:
     """Read a single-band GeoTIFF and return (array, rasterio_profile)."""
     if not os.path.exists(path):
-        log.error("File not found: %s", path)
-        sys.exit(1)
+        raise FileNotFoundError("Raster file not found: {}".format(path))
     with rasterio.open(path) as src:
         arr     = src.read(1).astype(np.float32)
         profile = src.profile.copy()
@@ -154,8 +152,12 @@ def run_ingestion(
 
     # water_train.csv
     water_csv = (user_csv_paths or {}).get("water", config.WATER_TRAIN_CSV)
-    df_w = pd.read_csv(water_csv, index_col=0)
+    df_w = pd.read_csv(water_csv)
     df_w.columns = [c.strip() for c in df_w.columns]
+    df_w = df_w.drop(columns=["Unnamed: 0"], errors="ignore")
+    missing_water = {"Band2", "Band3", "Band4", "Band5", "Water"} - set(df_w.columns)
+    if missing_water:
+        raise ValueError("Water CSV is missing required columns: {}".format(", ".join(sorted(missing_water))))
     result.df_water = df_w
     log.info("  water_train.csv  │ rows=%d  water=%.1f%%",
              len(df_w), 100 * df_w["Water"].mean())
@@ -164,6 +166,10 @@ def run_ingestion(
     vizag_csv = (user_csv_paths or {}).get("vizag", config.VIZAG_CSV)
     df_v = pd.read_csv(vizag_csv)
     df_v.columns = [c.strip() for c in df_v.columns]
+    required_vizag = {"Blue", "Green", "Red", "NIR", "SWIR-1", "SWIR-2", "Landcover"}
+    missing_vizag = required_vizag - set(df_v.columns)
+    if missing_vizag:
+        raise ValueError("Vizag CSV is missing required columns: {}".format(", ".join(sorted(missing_vizag))))
     result.df_vizag = df_v
     class_counts = df_v["Landcover"].value_counts().to_dict()
     log.info("  vizag_sample_data.csv │ rows=%d  classes=%s",
