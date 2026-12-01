@@ -248,7 +248,6 @@ outputs/                    Generated products (git-ignored)
 
 ## Acknowledgements
 
-- **Ms. Garima Srivastava** — guidance and supervision.
 - **IIRS / ISRO** — satellite imagery and geospatial learning resources.
 - The open-source communities behind Python, scikit-learn, PyTorch, rasterio, NumPy, SciPy, pandas, and Matplotlib.
 
@@ -256,18 +255,24 @@ outputs/                    Generated products (git-ignored)
 
 Distributed under the [MIT License](LICENSE).
 
-## Author
+---
+
+## 👤 Author
 
 <div align="center">
 
 ### Ayush Kumar Singh
 
-*Geospatial AI · Adversarial Machine Learning · NLP Systems*
+*Entry-level engineer in AI, ML, DL, GenAI, LLM, NLP, Adversarial ML, Geospatial AI Systems*<br>
+Building practical ML systems with careful evaluation and clear, reproducible engineering.
 
-[![GitHub](https://img.shields.io/badge/GitHub-Ayush--2703-181717?style=for-the-badge&logo=github)](https://github.com/Ayush-2703)
+[![GitHub](https://img.shields.io/badge/GitHub-Ayush%20Kumar%20Singh-181717?style=for-the-badge&logo=github)](https://github.com/Ayush-2703)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Ayush%20Kumar%20Singh-0A66C2?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ayushsingh2703)
+[![Email](https://img.shields.io/badge/Email-Ayush%20Kumar%20Singh-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:ab49ayush@gmail.com)
 
-<br />
+</div>
+
+---
 
 **If this project is useful to you, consider giving the repository a ⭐**
 
