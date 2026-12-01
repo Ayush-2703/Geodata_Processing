@@ -251,9 +251,12 @@ outputs/                    Generated products (git-ignored)
 - **IIRS / ISRO** — satellite imagery and geospatial learning resources.
 - The open-source communities behind Python, scikit-learn, PyTorch, rasterio, NumPy, SciPy, pandas, and Matplotlib.
 
-## License
+---
 
-Distributed under the [MIT License](LICENSE).
+## 📜 License
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.  
+You're free to use, fork, and build on this for personal and commercial projects.
 
 ---
 
@@ -274,7 +277,10 @@ Building practical ML systems with careful evaluation and clear, reproducible en
 
 ---
 
-**If this project is useful to you, consider giving the repository a ⭐**
+<div align="center">
+
+**If this repository helped you, please consider giving it a ⭐**  
+*It takes 2 seconds and helps others discover it.*
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:022C22,100:059669&height=110&section=footer" alt="Geodata Processing footer" width="100%" />
 
